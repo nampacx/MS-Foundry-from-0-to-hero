@@ -157,6 +157,6 @@ Topics beyond the story, in [notebooks/advanced](notebooks/advanced). Each one n
 
 > ✅ **Run on a live project:** every numbered chapter ran against an environment deployed with `azd up`, including the hosted agents (`azd deploy`) and the Copilot harness project of chapter 16. Chapter 11 ran last (2026-11-19), with the optional Azure AI Search service deployed by [search.bicep](infra/modules/search.bicep). The others ran in order, before chapters 12 to 18 were renumbered; the agents named after a chapter (`jarvis-nb12`, `friday-docs-nb14`, `ultron-nb15-*`, `jarvis-nb16`) were not run again under their new names. The code follows the Microsoft Learn documentation as of 2026-11.
 >
-> ✅ Advanced chapter A1 ran on 2026-11-30. Still ❓ there: the first run of its daily rule (06:00 UTC) and the portal pages.
+> ✅ Advanced chapter A1 ran on 2026-11-30. Still ❓ there: the first run of its daily rule (06:00 UTC), the usual delay of continuous evaluation and the portal pages.
 >
 > ⚠️ **What can still differ for you:** preview features (skills, toolboxes, trace evaluation, guardrail APIs, the Copilot harness) can change without notice, and regions and models differ per subscription. Model answers and judge scores vary between runs, so an **Expected:** marked ❓ is a likely outcome, not a promise. Open an issue if an SDK call has drifted.

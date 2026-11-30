@@ -134,9 +134,9 @@ For live traffic, an **evaluation rule** 🧪 repeats an evaluation on its own (
 
 | Rule | Trigger | Scores | In the live run |
 |---|---|---|---|
-| scheduled, over traces | a timer (hourly, daily) | a sample of the agent's recent traces | fired once at creation (`skipped`: no traces yet), then each hour: 10 conversations scored |
+| scheduled, over traces | a timer (hourly, daily) | a sample of the agent's recent traces | fired once at creation (`skipped`: no traces yet), then each hour: 8 of 10 sampled conversations scored |
 | scheduled, over a dataset | a timer | the agent's answers to a fixed list of queries | ❓ created, first run not observed |
-| continuous | every completed response | that response, capped by `max_hourly_runs` | one run per response, about 40 minutes after the responses |
+| continuous | every completed response | that response, capped by `max_hourly_runs` | one run per response, but not within minutes: the responses were about an hour old. ❓ The usual delay was not measured |
 
 Rules run as the project's managed identity, which needs *Azure AI User* on the Foundry resource ([rbac.bicep](../infra/modules/rbac.bicep)). A rule runs until you delete it, and each run costs judge calls. The scores chart on the agent's **Monitor** tab.
 
