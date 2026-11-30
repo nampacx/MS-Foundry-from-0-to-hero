@@ -54,7 +54,7 @@ PromptAgentDefinition(model=..., instructions=..., tools=[fn_tool, CodeInterpret
 ```mermaid
 sequenceDiagram
     participant C as Your code
-    participant F as Foundry agent
+    participant F as Prompt agent
     C->>F: responses.create(input, agent_reference)
     F-->>C: function_call(name, arguments, call_id)
     Note over C: you run the function
@@ -130,7 +130,7 @@ The vector store is a **project resource** that outlives the agent. [Chapter 05]
 ```mermaid
 sequenceDiagram
     participant C as Your code
-    participant F as Foundry agent
+    participant F as Prompt agent
     participant S as MCP server
     C->>F: responses.create(question)
     F->>S: list tools

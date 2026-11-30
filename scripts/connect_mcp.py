@@ -1,6 +1,6 @@
 """azd postdeploy hook: create the Foundry project connection `stark-mcp` for our MCP Function.
 
-Foundry agents must not carry secrets in their definition, so the Functions system key (mcp_extension) goes into a
+Agent definitions must not carry secrets in their definition, so the Functions system key (mcp_extension) goes into a
 project connection (custom-keys, header x-functions-key) and agents reference it by name. Needs `az login` and the azd
 Foundry extension (`azd extension install microsoft.foundry`). Failure here never fails the deployment: run it again by hand.
 """

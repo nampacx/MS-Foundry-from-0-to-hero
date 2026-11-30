@@ -125,7 +125,7 @@ Any A2A client can use the agent, not only Foundry agents:
 
 ---
 
-## 5 · Let a Foundry agent call it
+## 5 · Let a prompt agent call it
 
 | Step | How |
 |---|---|

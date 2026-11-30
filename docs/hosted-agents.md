@@ -51,7 +51,7 @@ Three things per agent. Take `jarvis-hosted` as the example.
 
 [jarvis-skills](../src/jarvis-skills/main.py) is the same agent with the skills loaded on demand by Agent Framework's `SkillsProvider` instead of pasted into the instructions ([mcp-skills.md](mcp-skills.md) section 4, chapter 09 section 4).
 
-`ResponsesHostServer` is what makes the container a Foundry agent. It speaks the Responses protocol on port `8088`, so conversations, streaming and tracing work like for prompt agents.
+`ResponsesHostServer` is what makes the container a Foundry agent (a hosted one). It speaks the Responses protocol on port `8088`, so conversations, streaming and tracing work like for prompt agents.
 
 The service entry in [azure.yaml](../azure.yaml), field by field:
 

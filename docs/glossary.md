@@ -43,11 +43,12 @@ flowchart LR
 | **Evaluator** | a scorer: AI-judged (`builtin.coherence`), safety (`builtin.violence`) or a classic metric (`builtin.f1_score`) | [datasets-evals.md](datasets-evals.md) |
 | **Foundry resource** | the Azure resource (`Microsoft.CognitiveServices/accounts`, kind `AIServices`) that holds models and Foundry Tools | [concepts.md](concepts.md) |
 | **Foundry Tools** | prebuilt services on the same resource: Vision, Document Intelligence, Content Understanding | [foundry-tools.md](foundry-tools.md) |
+| **Foundry agent** | umbrella term for any agent in a Foundry project: a **prompt agent** or a **hosted agent** here. Both have a name, versions, an identity and are called through the Responses API | [agents.md](agents.md) |
 | **Groundedness** | whether an answer says only what the retrieved context supports. Scored by `builtin.groundedness` | [rag.md](rag.md) |
 | **Guardrail (RAI policy)** | a set of content filters and Prompt Shields that Foundry applies to the input and output of a model or agent. RAI = Responsible AI | [guardrails.md](guardrails.md) |
 | **Harness (Microsoft Copilot harness)** 🧪 | an optional managed runtime for prompt agents, chosen at creation. It makes skill references work, runs skill scripts in a sandbox, and brings its own tools and a workspace per conversation. Public preview | [copilot-harness.md](copilot-harness.md) |
 | **Hybrid search** | keyword and vector search in one query, merged by rank. Azure AI Search offers it | [rag.md](rag.md) |
-| **Hosted agent** 🧪 | your own code that Foundry runs in a managed container, called like any agent | [hosted-agents.md](hosted-agents.md) |
+| **Hosted agent** 🧪 | your own code that Foundry runs in a managed container, called like any agent. The workflow "agents" of chapter 17 are hosted agents | [hosted-agents.md](hosted-agents.md) |
 | **Project** | a workspace inside the resource: agents, conversations, datasets, evaluations, connections | [concepts.md](concepts.md) |
 | **Project endpoint** | `https://<resource>.services.ai.azure.com/api/projects/<project>`. The one URL the SDK needs (`STARK_PROJECT_ENDPOINT`) | [concepts.md](concepts.md) |
 | **Prompt agent** | an agent that is only configuration: model, instructions, tools | [agents.md](agents.md) |

@@ -110,7 +110,7 @@ jupyter lab                                    # or open notebooks in VS Code, s
 | 16 | `python scripts/harness_env.py` | creates the azd environment `stark-harness` in `src/jarvis-harness`, filled from `.env` | notebook |
 | 16 | `azd deploy --all --no-prompt` | publishes both skills, then the harness agent. In `src/jarvis-harness`, with `AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true` | notebook |
 | 16 | `azd ai agent invoke --new-conversation --no-prompt "A suit just started smoking in the hangar. What do I do?"` | calls the deployed harness agent (in `src/jarvis-harness`) | you |
-| 17 | `azd deploy invoice-workflow`, `azd deploy morning-briefing` | new versions of the two workflow agents | you |
+| 17 | `azd deploy invoice-workflow`, `azd deploy morning-briefing` | new versions of the two hosted agents that run Agent Framework workflows | you |
 
 | When done | Command |
 |---|---|

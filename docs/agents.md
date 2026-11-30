@@ -10,6 +10,16 @@
 
 Hands-on: [04](../notebooks/04_jarvis_prompt_agent.ipynb), then tools in [05](../notebooks/05_tools_function_and_builtin.ipynb) ([tools.md](tools.md)). Your own code as an agent: [hosted-agents.md](hosted-agents.md).
 
+**Foundry agent** is the umbrella term: any agent that lives in a Foundry project, has a name and versions, and is called through the Responses API. This repo builds two kinds of Foundry agent. The harness is a runtime option for prompt agents, so it gets its own row:
+
+| Kind | What Foundry runs | Created with | Chapters |
+|---|---|---|---|
+| **Prompt agent** | your configuration (model, instructions, tools); Foundry runs the loop | `agents.create_version(... PromptAgentDefinition ...)`, or `kind: prompt` in YAML | 04–06, 08, 10–12, 14, 15, 18, A1 |
+| **Prompt agent on the Copilot harness** 🧪 | the same definition, on a managed runtime with a sandbox for skill scripts | `kind: prompt` plus the harness setting | 16 |
+| **Hosted agent** 🧪 | your own code in a managed container | `kind: hosted` in [azure.yaml](../azure.yaml), `azd deploy` | 09, 17 |
+
+A **workflow** is not a third kind here. Chapter 17 builds workflows with Microsoft Agent Framework and runs them as hosted agents ([workflows.md](workflows.md)). Foundry's own portal workflow agent is retired after 2026-12-01.
+
 ---
 
 ## 🗺️ The big picture

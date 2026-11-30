@@ -69,7 +69,7 @@ This is the part most newcomers mix up.
 
 How a model call looks in code, with streaming and structured output: [models.md](models.md).
 
-A model **forgets everything** after each call. History is something you add: either you send it again, or Foundry stores it for you ([conversations.md](conversations.md)). An agent is **not a running process** for a prompt agent: it is a stored definition. Foundry loads the definition when a request arrives ([agents.md](agents.md)).
+A model **forgets everything** after each call. History is something you add: either you send it again, or Foundry stores it for you ([conversations.md](conversations.md)). A **prompt agent** is **not a running process**: it is a stored definition that Foundry loads when a request arrives. A **hosted agent** is the exception: your container runs ([agents.md](agents.md)).
 
 ### The words around a request
 

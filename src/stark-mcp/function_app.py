@@ -1,6 +1,6 @@
 """stark-mcp: Tony Stark's workshop as an MCP server (Azure Function, Python v2, Functions MCP extension).
 
-Foundry agents call these tools over MCP (chapter 06). The data is static on purpose so the demo needs no backends.
+Prompt agents call these tools over MCP (chapter 06). The data is static on purpose so the demo needs no backends.
 The tool descriptions are what the model reads to decide when to call a tool, so they are written for the model.
 """
 import json

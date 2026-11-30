@@ -1,6 +1,6 @@
 # 🔌 8 · MCP servers and skills
 
-> 💡 **TL;DR:** **MCP** is a protocol where a server offers three kinds of things: *tools*, *resources* and *prompts*. A Foundry agent uses an MCP server for its *tools*; this repo runs its own server, `stark-mcp`, protected by a key that Foundry reads from a project connection. **Skills** give an agent *procedures* from a versioned `SKILL.md`, delivered by your code (pasted into the instructions, or loaded on demand by Agent Framework's `SkillsProvider`), a toolbox or the Copilot harness. Secrets live in **project connections**, never in the agent definition.
+> 💡 **TL;DR:** **MCP** is a protocol where a server offers three kinds of things: *tools*, *resources* and *prompts*. A prompt agent uses an MCP server for its *tools*; this repo runs its own server, `stark-mcp`, protected by a key that Foundry reads from a project connection. **Skills** give an agent *procedures* from a versioned `SKILL.md`, delivered by your code (pasted into the instructions, or loaded on demand by Agent Framework's `SkillsProvider`), a toolbox or the Copilot harness. Secrets live in **project connections**, never in the agent definition.
 
 | | Gives the agent | Lives in | Status |
 |---|---|---|---|
@@ -50,7 +50,7 @@ flowchart LR
   P -->|template| M
 ```
 
-### What a Foundry agent does with them
+### What a prompt agent does with them
 
 | Primitive | Status here |
 |---|---|
@@ -83,7 +83,7 @@ An MCP call from a Foundry agent has two hops, and each hop answers both questio
 
 ```mermaid
 flowchart LR
-  U[You] -->|1 · Entra token<br/>role Azure AI User| F[Foundry agent]
+  U[You] -->|1 · Entra token<br/>role Azure AI User| F[Prompt agent]
   F -->|2 · credential from the<br/>project connection| S[MCP server]
   G[allowed_tools<br/>require_approval] -.->|limits| F
 ```
