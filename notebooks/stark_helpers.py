@@ -336,14 +336,16 @@ def account_path() -> str:
 
 
 # ---------------------------------------------------------------- evaluations
-def criterion(name: str, builtin: str, mapping: dict, judge: bool = True):
+def criterion(name: str, builtin: str, mapping: dict, judge: bool = True, params: dict | None = None):
     """A testing criterion that uses the built-in evaluator `builtin.<builtin>`.
 
     `mapping` feeds the evaluator: `{{item.<field>}}` is a dataset field, `{{sample.output_text}}` (text) and
     `{{sample.output_items}}` (text and tool calls) are the target's answer. `judge=True` lets STARK_JUDGE_MODEL score it.
+    `params` are extra initialization parameters, for example `{"matching_mode": "in_order_match"}`.
     """
     from azure.ai.projects.models import TestingCriterionAzureAIEvaluator
-    kwargs = {"initialization_parameters": {"model": model("judge")}} if judge else {}
+    init = {**({"model": model("judge")} if judge else {}), **(params or {})}
+    kwargs = {"initialization_parameters": init} if init else {}
     return TestingCriterionAzureAIEvaluator(type="azure_ai_evaluator", name=name, evaluator_name=f"builtin.{builtin}",
                                             data_mapping=mapping, **kwargs)
 

@@ -44,7 +44,20 @@ def _answer(sample: dict) -> str:
     """The target's answer from an output item's `sample` (empty for runs over saved data)."""
     if sample.get("output_text"):
         return str(sample["output_text"])
-    return "\n\n".join(_content(_d(m)) for m in sample.get("output") or [] if _content(_d(m)).strip())
+    texts = []
+    for message in map(_d, sample.get("output") or []):
+        if message.get("role") not in (None, "assistant"):   # an agent target also returns its instructions (role system)
+            continue
+        content = message.get("content", "")
+        if isinstance(content, str) and content.lstrip().startswith("["):   # content parts, sent as JSON text
+            try:
+                content = json.loads(content)
+            except json.JSONDecodeError:
+                pass
+        text = _content({"content": content})
+        if text.strip():
+            texts.append(text)
+    return "\n\n".join(texts)
 
 
 def _mark(result: dict) -> str:
