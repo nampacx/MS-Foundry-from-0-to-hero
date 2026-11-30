@@ -1,5 +1,6 @@
 // The workshop operator (the signed-in azd user) gets the data-plane roles the notebooks need.
-// The project's managed identity gets read access to Application Insights for trace evaluations.
+// The project's managed identity gets read access to Application Insights for trace evaluations,
+// and Azure AI User on the account so evaluation rules (scheduled and continuous) can run as it.
 param foundryAccountName string
 param workspaceName string
 param appInsightsName string
@@ -59,6 +60,17 @@ resource logReader 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!e
     principalId: principalId
     principalType: principalType
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', logAnalyticsReaderRoleId)
+  }
+}
+
+// Evaluation rules (advanced chapter A1) run as the project identity; Microsoft Learn asks for Foundry User (= Azure AI User).
+resource projectAiUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(account.id, projectPrincipalId, azureAiUserRoleId)
+  scope: account
+  properties: {
+    principalId: projectPrincipalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', azureAiUserRoleId)
   }
 }
 
