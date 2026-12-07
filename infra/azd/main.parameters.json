@@ -8,6 +8,7 @@
     "principalType": { "value": "${AZURE_PRINCIPAL_TYPE=User}" },
     "enableMcp": { "value": "${STARK_ENABLE_MCP=true}" },
     "enableContentUnderstanding": { "value": "${STARK_ENABLE_CU=false}" },
-    "enableSearch": { "value": "${STARK_ENABLE_SEARCH=false}" }
+    "enableSearch": { "value": "${STARK_ENABLE_SEARCH=false}" },
+    "enableAutopilot": { "value": "${STARK_ENABLE_AUTOPILOT=false}" }
   }
 }

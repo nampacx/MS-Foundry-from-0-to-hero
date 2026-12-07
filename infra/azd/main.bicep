@@ -24,6 +24,9 @@ param enableContentUnderstanding string = 'false'
 @description('"true" to also deploy Azure AI Search for chapter 11 (billed while it exists).')
 param enableSearch string = 'false'
 
+@description('"true" to also deploy a container registry for advanced chapter A2, the autopilot.')
+param enableAutopilot string = 'false'
+
 resource rg 'Microsoft.Resources/resourceGroups@2024-03-01' = {
   name: 'rg-stark-${environmentName}'
   location: location
@@ -44,6 +47,7 @@ module stark '../main.bicep' = {
     enableMcp: toLower(enableMcp) == 'true'
     enableContentUnderstanding: toLower(enableContentUnderstanding) == 'true'
     enableSearch: toLower(enableSearch) == 'true'
+    enableAutopilot: toLower(enableAutopilot) == 'true'
   }
 }
 
@@ -69,3 +73,6 @@ output STARK_ENABLE_CU bool = stark.outputs.contentUnderstandingEnabled
 output STARK_ENABLE_SEARCH bool = stark.outputs.searchEnabled
 output STARK_SEARCH_ENDPOINT string = stark.outputs.searchEndpoint
 output STARK_SEARCH_CONNECTION string = stark.outputs.searchConnectionName
+output STARK_ENABLE_AUTOPILOT bool = stark.outputs.autopilotEnabled
+output STARK_ACR_NAME string = stark.outputs.registryName
+output STARK_ACR_LOGIN_SERVER string = stark.outputs.registryLoginServer
