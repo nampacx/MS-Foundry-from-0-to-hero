@@ -3,7 +3,7 @@
 #
 # A separate azd project on purpose: the harness needs newer Foundry extensions than the root azure.yaml pins,
 # plus an opt-in flag. Nothing is provisioned here: the agent and its skills go into the project that the
-# root `azd up` created. `python scripts/harness_env.py` fills this folder's azd environment from .env.
+# root `azd up` created. `python scripts/agent_env.py harness` fills this folder's azd environment from .env.
 #
 #   export AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true     # PowerShell: $env:AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS = "true"
 #   azd deploy --all --no-prompt

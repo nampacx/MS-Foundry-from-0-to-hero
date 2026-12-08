@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | install the tools | your machine is ready |
 | 2 | `python scripts/check_models.py` | the models exist in your region |
-| 3 | `azd up` | Foundry, monitoring and roles are deployed |
+| 3 | `azd up` | the minimum is deployed: Foundry, monitoring, roles, the MCP function |
 | 4 | `pip install -r requirements.txt` | the notebooks can run |
 | 5 | notebook `00` | endpoint + identity + model work |
 
@@ -67,17 +67,16 @@ python scripts/check_models.py swedencentral
 
 ```bash
 azd auth login
-azd extension install microsoft.foundry       # first: azure.yaml uses its azure.ai.* hosts (and chapters 08-09 use `azd ai agent`)
+azd extension install microsoft.foundry       # first: the postdeploy hook and chapters 08-09 use `azd ai ...`
 azd up                                        # asks for an environment name and region
 ```
 
-`azd up` does three things in order:
+`azd up` is the **minimum deployment**. It does three things in order:
 
 ```mermaid
 flowchart LR
   P[provision<br/>infra/azd/main.bicep] --> H[postprovision<br/>write_env.py]
-  H --> S[predeploy<br/>sync_skills.py]
-  S --> D[deploy<br/>stark-mcp function + hosted agents]
+  H --> D[deploy<br/>stark-mcp function]
   D --> H2[postdeploy<br/>connect_mcp.py]
 ```
 
@@ -95,7 +94,7 @@ Everything lands in the resource group `rg-stark-<env>`. [infra/azd/main.bicep](
 
 The model list is data, not code: [stark.json](../infra/config/stark.json). Agent data lives in Foundry's **basic setup** ([concepts.md](concepts.md)).
 
-> ⚠️ **Hosted agents need the extension and the right roles.** `invoice-workflow` and `morning-briefing` were deployed with `azd deploy` and called on a live project. If `azd up` still fails in the *deploy* phase on `azure.ai.agent` services, the infrastructure and `.env` are already done. All chapters except 09 and section 6 of 15 still work. See [troubleshooting.md](troubleshooting.md).
+> 💡 **Hosted agents are not part of `azd up`.** They are a second azd project, [src/azure.yaml](../src/azure.yaml). Chapters 09 and 17 deploy them with `azd deploy <agent>` (run in `src/`, after `python scripts/agent_env.py hosted`). They need the Foundry extension and the *Foundry Project Manager* role (`python scripts/grant_hosted_role.py`). If that deploy fails, every other chapter still works. See [troubleshooting.md](troubleshooting.md).
 
 ### What it costs
 

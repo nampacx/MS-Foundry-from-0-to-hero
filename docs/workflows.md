@@ -166,7 +166,7 @@ Code in [chapter 17](../notebooks/17_workflows.ipynb).
 
 **Step 5. Pick another shape when needed.** Several opinions: group chat. Routing to specialists with a user in the loop: handoff. A flow in a reviewable file: declarative YAML.
 
-**Step 6. Host it.** `ResponsesHostServer(workflow=build_workflow, parse_response=...)`, deployed with `azd deploy` ([src/invoice-workflow](../src/invoice-workflow)).
+**Step 6. Host it.** `ResponsesHostServer(workflow=build_workflow, parse_response=...)`, deployed with `azd deploy` in `src/` ([src/invoice-workflow](../src/invoice-workflow)).
 
 ---
 
