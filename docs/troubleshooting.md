@@ -44,8 +44,8 @@ flowchart TD
 | `VERSION MISMATCH` | the version in `stark.json` is not available any more | use a version the script lists |
 | `azd up` fails on model deployment with a quota message 🔎 | not enough quota for the `capacity` in `stark.json` | lower `capacity`, free quota, or use another region |
 | `azd up` fails on a role assignment 🔎 | your account may not create role assignments | ask for Owner, or User Access Administrator on the subscription |
-| `azd` complains about extensions or `agent.yaml` | the Foundry extensions are missing or too old/new | `azd extension install microsoft.foundry`. [azure.yaml](../azure.yaml) pins the tested versions |
-| deploy fails only on `azure.ai.agent` services | the extension is missing or has a different version than [azure.yaml](../azure.yaml) pins, or you lack *Foundry Project Manager* | infrastructure and `.env` are done, so every chapter except 09 and section 6 of 15 works. Run `python scripts/grant_hosted_role.py`, and compare with `azd ai agent init` ([hosted-agents.md](hosted-agents.md)) |
+| `azd` complains about extensions or `agent.yaml` | the Foundry extensions are missing or too old/new | `azd extension install microsoft.foundry`. [src/azure.yaml](../src/azure.yaml) pins the tested versions |
+| `azd deploy <agent>` fails on an `azure.ai.agent` service | the extension is missing or has a different version than [src/azure.yaml](../src/azure.yaml) pins, or you lack *Foundry Project Manager* | `azd up` does not deploy hosted agents, so every chapter except 09 and section 6 of 17 works. Deploy from `src/` after `python scripts/agent_env.py hosted`. Run `python scripts/grant_hosted_role.py`, and compare with `azd ai agent init` ([hosted-agents.md](hosted-agents.md)) |
 | `azd up` again says the name is taken | the old Foundry account is soft-deleted | `azd down --purge`, or purge the account in the portal |
 | `.venv\Scripts\activate` is blocked on Windows 🔎 | PowerShell script policy | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, or use the VS Code kernel picker |
 

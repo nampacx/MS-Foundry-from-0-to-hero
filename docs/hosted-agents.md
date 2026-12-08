@@ -1,6 +1,6 @@
 # 🚢 10 · Hosted agents: your code, run by Foundry
 
-> 💡 **TL;DR:** A hosted agent is **your code** that Foundry runs for you. You describe it once in `azure.yaml`, run `azd deploy`, and Foundry packages, builds and starts it as a new **agent version**. The deploy only needs your code and the right roles. There are five ways to ship the same agent; this repo uses the first one. 🧪 Hosted agents are a newer feature.
+> 💡 **TL;DR:** A hosted agent is **your code** that Foundry runs for you. You describe it once in [src/azure.yaml](../src/azure.yaml), run `azd deploy` in `src/` (not part of `azd up`), and Foundry packages, builds and starts it as a new **agent version**. The deploy only needs your code and the right roles. There are five ways to ship the same agent; this repo uses the first one. 🧪 Hosted agents are a newer feature.
 
 | Way | What you ship | Docker? | Best for | In this repo |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@
 | Called with | `agent_reference` in a Responses call | the same |
 | Chapter | [04](../notebooks/04_jarvis_prompt_agent.ipynb)–[08](../notebooks/08_agents_from_yaml.ipynb) | [09](../notebooks/09_hosted_agent.ipynb), [17](../notebooks/17_workflows.ipynb) section 6 |
 
-> ✅ **Deployed live:** `invoice-workflow` and `morning-briefing` were deployed with `azd deploy` and called on a live project, with the `azure.ai.agent` services in [azure.yaml](../azure.yaml) as they are. `jarvis-hosted` and `jarvis-skills` use the same format; `jarvis-skills` was also deployed and tested on a live project. If a newer `azd` rejects a field, run `azd ai agent init --deploy-mode code` in a scratch folder and compare.
+> ✅ **Deployed live:** `invoice-workflow` and `morning-briefing` were deployed with `azd deploy` and called on a live project, with the `azure.ai.agent` services in [src/azure.yaml](../src/azure.yaml) as they are. `jarvis-hosted` and `jarvis-skills` use the same format; `jarvis-skills` was also deployed and tested on a live project. If a newer `azd` rejects a field, run `azd ai agent init --deploy-mode code` in a scratch folder and compare.
 
 ---
 
@@ -47,13 +47,13 @@ Three things per agent. Take `jarvis-hosted` as the example.
 |---|---|---|
 | Code | [main.py](../src/jarvis-hosted/main.py) | builds an `Agent` and starts `ResponsesHostServer(agent).run()` |
 | Dependencies | [requirements.txt](../src/jarvis-hosted/requirements.txt) | what the remote build installs |
-| Service entry | [azure.yaml](../azure.yaml) | tells `azd` how to deploy it |
+| Service entry | [src/azure.yaml](../src/azure.yaml) | tells `azd` how to deploy it |
 
 [jarvis-skills](../src/jarvis-skills/main.py) is the same agent with the skills loaded on demand by Agent Framework's `SkillsProvider` instead of pasted into the instructions ([mcp-skills.md](mcp-skills.md) section 4, chapter 09 section 4).
 
 `ResponsesHostServer` is what makes the container a Foundry agent. It speaks the Responses protocol on port `8088`, so conversations, streaming and tracing work like for prompt agents.
 
-The service entry in [azure.yaml](../azure.yaml), field by field:
+The service entry in [src/azure.yaml](../src/azure.yaml), field by field:
 
 | Field | Meaning |
 |---|---|
@@ -115,8 +115,8 @@ python scripts/grant_agent_role.py invoice-workflow
 |---|---|
 | Run locally (inspector opens) | `azd ai agent run` |
 | Call the local run | `azd ai agent invoke --local "hello"` |
-| Deploy one agent | `azd deploy jarvis-hosted` |
-| Deploy everything | `azd deploy` (or `azd up`) |
+| Deploy one agent | `cd src && azd deploy jarvis-hosted` |
+| Deploy everything | `cd src && azd deploy --all` (the root `azd up` deploys no hosted agents) |
 | Call the deployed agent | `azd ai agent invoke "hello"` |
 | Inspect versions and endpoint | `azd ai agent show` |
 | Follow container logs | `azd ai agent monitor --follow` |

@@ -84,14 +84,14 @@ flowchart LR
 ```bash
 python scripts/check_models.py swedencentral   # are my models available? edit stark.json if not
 azd auth login && az login
-azd extension install microsoft.foundry         # first: azure.yaml uses its azure.ai.* hosts (+ `azd ai agent`); already installed? `azd extension upgrade microsoft.foundry`
-azd up                                         # provisions Foundry + monitoring, writes .env
+azd extension install microsoft.foundry         # the postdeploy hook (`azd ai connection`) and the hosted agents (chapters 09, 17) need it
+azd up                                         # minimum: Foundry + monitoring + the MCP function, writes .env
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 jupyter lab                                    # or open notebooks in VS Code, start with 00
 ```
 
-`azd up` also deploys every service in [azure.yaml](azure.yaml): the MCP function `stark-mcp` and the hosted agents `jarvis-hosted`, `jarvis-skills`, `invoice-workflow`, `morning-briefing`. The root `azure.yaml` needs `azure.ai.agents` 1.0.0-beta.22 or later.
+`azd up` is the **minimum deployment**: Foundry with models, monitoring, roles, the MCP function `stark-mcp` and the project connection to it. It deploys **no hosted agents**. The chapters that need more tell you the command (table below): the hosted agents `jarvis-hosted`, `jarvis-skills`, `invoice-workflow` and `morning-briefing` are services of a second azd project, [src/azure.yaml](src/azure.yaml), that chapters 09 and 17 deploy with `azd deploy <agent>`.
 
 **azd commands in the chapters.** Run them from the repo root unless the table says otherwise. "Notebook" means a cell runs it for you with `sh(...)`.
 
@@ -99,18 +99,19 @@ jupyter lab                                    # or open notebooks in VS Code, s
 |---|---|---|---|
 | 08 | `azd ai agent init jarvis-azd --kind prompt --agent-name jarvis-azd --project-id <project resource id> --model gpt-5-6-terra --instructions "You are J.A.R.V.I.S."` | scaffolds a prompt agent the azd way, in an **empty scratch folder** (optional) | you |
 | 08 | `azd deploy`, `azd ai agent show`, `azd ai agent invoke` | deploys, inspects and calls that scaffolded agent (same scratch folder) | you |
+| 09 | `python scripts/agent_env.py hosted` | creates the azd environment `stark-hosted` for [src/azure.yaml](src/azure.yaml), filled from `.env` (safe to re-run; also needed for 17) | notebook |
 | 09 | `azd ai agent run` | runs `jarvis-hosted` locally and opens the agent inspector (in `src/jarvis-hosted`, optional) | you |
 | 09 | `azd ai agent invoke --local "Status of the arc reactor?"` | calls the local agent | you |
-| 09 | `azd deploy jarvis-hosted --no-prompt` | a new version of the hosted agent, skills copied in by the `predeploy` hook | notebook |
-| 09 | `azd deploy jarvis-skills --no-prompt` | the same for the agent that loads skills on demand | notebook |
+| 09 | `azd deploy jarvis-hosted --no-prompt` (in `src/`) | a new version of the hosted agent, skills copied in by the `predeploy` hook | notebook |
+| 09 | `azd deploy jarvis-skills --no-prompt` (in `src/`) | the same for the agent that loads skills on demand | notebook |
 | 09 | `azd ai agent monitor --follow`, `azd ai agent show` | container logs, versions, endpoint | you |
 | 11 | `azd env set STARK_ENABLE_SEARCH true && azd provision` | deploys Azure AI Search and connects it to the project (optional, section 4; billed while it exists) | you |
 | 14 | `azd env set STARK_ENABLE_CU true && azd provision` | deploys the Content Understanding models (optional, section 3) | you |
 | 16 | `azd extension upgrade microsoft.foundry` | `azure.ai.agents` 1.0.0-beta.22 or later for the Copilot harness | you |
-| 16 | `python scripts/harness_env.py` | creates the azd environment `stark-harness` in `src/jarvis-harness`, filled from `.env` | notebook |
+| 16 | `python scripts/agent_env.py harness` | creates the azd environment `stark-harness` in `src/jarvis-harness`, filled from `.env` | notebook |
 | 16 | `azd deploy --all --no-prompt` | publishes both skills, then the harness agent. In `src/jarvis-harness`, with `AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true` | notebook |
 | 16 | `azd ai agent invoke --new-conversation --no-prompt "A suit just started smoking in the hangar. What do I do?"` | calls the deployed harness agent (in `src/jarvis-harness`) | you |
-| 17 | `azd deploy invoice-workflow`, `azd deploy morning-briefing` | new versions of the two workflow agents | you |
+| 17 | `azd deploy invoice-workflow --no-prompt`, `azd deploy morning-briefing --no-prompt` (in `src/`, after `python scripts/agent_env.py hosted`) | new versions of the two workflow agents | you |
 
 | When done | Command |
 |---|---|
