@@ -134,12 +134,15 @@ def create() -> dict:
     if version.get("status") != "active":
         sys.exit(f"The version is '{version.get('status')}', not active: {json.dumps(version.get('error'))}")
 
-    instance = (version.get("instance_identity") or {}).get("client_id")
+    identity = version.get("instance_identity") or {}
+    instance = identity.get("client_id")
+    object_id = identity.get("principal_id") or run([AZ, "ad", "sp", "show", "--id", instance, "--query", "id", "-o", "tsv"],
+                                                    capture_output=True).stdout.strip()   # a role assignment needs the object id
     print(f"Blueprint client id: {(version.get('blueprint') or {}).get('client_id')}")
     print(f"Default instance identity: {instance}")
     scope = (f"/subscriptions/{need('AZURE_SUBSCRIPTION_ID')}/resourceGroups/{need('AZURE_RESOURCE_GROUP')}/providers/"
              f"Microsoft.CognitiveServices/accounts/{need('STARK_FOUNDRY_ACCOUNT')}/projects/{need('STARK_FOUNDRY_PROJECT')}")
-    role = run([AZ, "role", "assignment", "create", "--assignee", instance, "--assignee-principal-type", "ServicePrincipal",
+    role = run([AZ, "role", "assignment", "create", "--assignee-object-id", object_id, "--assignee-principal-type", "ServicePrincipal",
                 "--role", FOUNDRY_USER, "--scope", scope, "-o", "none"], capture_output=True)
     if role.returncode == 0 or "RoleAssignmentExists" in (role.stderr or ""):
         print("Foundry User is assigned to the default instance identity on the project.")
