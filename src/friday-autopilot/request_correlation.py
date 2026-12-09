@@ -98,7 +98,7 @@ class AgentRequestCorrelationMiddleware:
         parent_context = (
             propagate.extract({"traceparent": trace_parent}) if trace_parent else None
         )
-        agent_name = os.getenv("FOUNDRY_AGENT_NAME") or "friday-autopilot"
+        agent_name = os.getenv("FOUNDRY_AGENT_NAME") or "FoundryDigitalWorker"
         agent_version = os.getenv("FOUNDRY_AGENT_VERSION") or "unknown"
         agent_id = f"{agent_name}:{agent_version}"
         tracer = trace.get_tracer(__name__)

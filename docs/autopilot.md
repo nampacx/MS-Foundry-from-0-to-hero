@@ -86,7 +86,14 @@ Each hire uses one Microsoft Agent 365 Frontier license (25 seats on enrollment)
 | email in the mailbox | `handle_agent_notification_activity` | the sender, as an email reply from the agent's mailbox |
 | Teams message | `process_user_message` | the chat |
 
-The model gets two function tools from [invoice_desk.py](../src/friday-autopilot/invoice_desk.py): `review_invoice` and `review_history`. `review_invoice` runs the `invoice-review` skill's scripts (chapter 16) and computes the verdict in code. The mailbox text is untrusted: the agent has **no** tool that sends, pays or forwards.
+The model gets two function tools from [invoice_desk.py](../src/friday-autopilot/invoice_desk.py). `review_invoice` runs the `invoice-review` skill's scripts (chapter 16) and computes the verdict in code. `review_history` lists the ledger.
+
+| | Mailbox turn (strangers) | Teams turn (colleagues) |
+|---|---|---|
+| Tools offered | `review_invoice` only | both |
+| Conversation memory | none: every email starts a fresh chain | per conversation id |
+
+The mailbox text is untrusted: the agent has **no** tool that sends, pays or forwards, and a sender cannot ask for the ledger or see another sender's email. The code puts `stark.invoice_id` and `stark.verdict` on the turn's span, which is how the notebook checks the verdict without trusting the model's wording; the reply ends with a `Verdict:` line.
 
 > 🚫 **Demo-grade:** the duplicate ledger is a file in the container's temporary folder. A restart or a second replica forgets it. Conversation memory is in memory too.
 
@@ -106,6 +113,8 @@ The model gets two function tools from [invoice_desk.py](../src/friday-autopilot
 ---
 
 ## 🔭 What if (not implemented)
+
+- **Steps of the sample this repo leaves out.** Resource provider registration (`Microsoft.App`, `Microsoft.ContainerService`), the Foundry Toolbox and `optionalPermissionScopes` of the publish call (they belong to the sample's Agent 365 tools). `autopilot.py create` does stop active sessions before a new version, like the sample.
 
 - **Mail, Word, Teams and Calendar tools.** The sample's `ToolingManifest.json` connects Agent 365 MCP servers with the agent user's token. This repo leaves them out, so the agent cannot look into mailboxes or post to Teams on its own.
 - **Agent 365 observability.** Hosted agents export activity to Agent 365 through its SDK and extra Entra permissions ([Learn](https://learn.microsoft.com/azure/foundry/agents/how-to/grant-agent-365-permissions)).

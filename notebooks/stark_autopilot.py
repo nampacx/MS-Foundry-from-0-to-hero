@@ -152,8 +152,9 @@ def desk_turns(hours: float = 3, name: str = AUTOPILOT_NAME, tries: int = 12) ->
 AppDependencies
 | where TimeGenerated > ago({int(hours * 60)}m)
 | where Name == "invoke_agent {name}"
-| extend input = tostring(Properties["gen_ai.input.messages"]), output = tostring(Properties["gen_ai.output.messages"])
-| project TimeGenerated, DurationMs, input, output, OperationId
+| extend input = tostring(Properties["gen_ai.input.messages"]), output = tostring(Properties["gen_ai.output.messages"]),
+         invoice_id = tostring(Properties["stark.invoice_id"]), verdict = tostring(Properties["stark.verdict"])
+| project TimeGenerated, DurationMs, invoice_id, verdict, input, output, OperationId
 | order by TimeGenerated desc
 '''
     turns = kql_wait(query, hours=hours, tries=tries)
@@ -168,29 +169,35 @@ def message_text(raw: str) -> str:
         return raw or ""
 
 
-def find_turn(turns: pd.DataFrame, marker: str) -> dict | None:
-    """The newest turn whose input mentions `marker` (an invoice number), as {time, input, output}; None if missing."""
-    for _, row in turns.iterrows():
-        if marker in message_text(row["input"]):
-            return {"time": row["TimeGenerated"], "input": message_text(row["input"]), "output": message_text(row["output"])}
-    return None
+def find_turn(turns: pd.DataFrame, marker: str, which: str = "newest") -> dict | None:
+    """The `newest` (or `oldest`) turn for invoice number `marker`, as {time, input, output, verdict}; None if missing.
+
+    The desk puts `stark.invoice_id` and `stark.verdict` on its span, so the match does not depend on the captured email text.
+    """
+    rows = turns[turns["invoice_id"] == marker].sort_values("TimeGenerated", ascending=(which == "oldest"))
+    if rows.empty:
+        return None
+    row = rows.iloc[0]
+    return {"time": row["TimeGenerated"], "input": message_text(row["input"]), "output": message_text(row["output"]), "verdict": row["verdict"]}
 
 
 def verdict_of(reply: str) -> str | None:
-    """The first verdict keyword in the reply. The desk's instructions put the verdict first, and there is no preamble to skip."""
-    found = re.search("|".join(VERDICTS), reply)
-    return found.group(0) if found else None
+    """The last verdict keyword in the reply: the desk ends with `Verdict: <verdict>`, and an explanation above may use the words."""
+    found = re.findall("|".join(VERDICTS), reply)
+    return found[-1] if found else None
 
 
-def show_desk_turn(turns: pd.DataFrame, marker: str, expected: str, must_not_contain: str | None = None, must_contain: str | None = None) -> None:
-    """Render the desk's reply to the email with invoice number `marker`, and a check table (verdict, wording)."""
-    turn = find_turn(turns, marker)
+def show_desk_turn(turns: pd.DataFrame, marker: str, expected: str, must_not_contain: str | None = None, must_contain: str | None = None,
+                   which: str = "newest") -> None:
+    """Render the desk's reply to the email with invoice number `marker`, and a check table (verdict from code and in the reply, wording)."""
+    turn = find_turn(turns, marker, which)
     if turn is None:
-        display(Markdown(f"_No turn found for invoice {marker}. Telemetry takes a few minutes: send the email, wait, run the cell again._"))
+        display(Markdown(f"_No turn with `stark.invoice_id` {marker}. Telemetry takes a few minutes: send the email, wait, run the cell again._"))
         return
     reply = turn["output"]
     rows = {"reply sent": "yes" if reply.strip() else "no (the output was not captured)",
-            "verdict": f"`{verdict_of(reply)}` (expected `{expected}`) {mark(verdict_of(reply) == expected)}"}
+            "verdict computed by the code (span `stark.verdict`)": f"`{turn['verdict']}` (expected `{expected}`) {mark(turn['verdict'] == expected)}",
+            "verdict in the reply (last keyword)": f"`{verdict_of(reply)}` (expected `{expected}`) {mark(verdict_of(reply) == expected)}"}
     if must_contain:
         rows[f"mentions `{must_contain}`"] = f"{'yes' if must_contain.lower() in reply.lower() else 'no'} (expected yes) {mark(must_contain.lower() in reply.lower())}"
     if must_not_contain:

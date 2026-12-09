@@ -79,6 +79,19 @@ def build() -> None:
     print(f"Image {need('STARK_ACR_LOGIN_SERVER')}/{IMAGE}:{tag}")
 
 
+def stop_sessions() -> None:
+    """Stop the agent's active sessions, so the new version's container starts clean (a step of the sample's scripts)."""
+    base = f"{need('STARK_PROJECT_ENDPOINT').rstrip('/')}/agents/{AGENT_NAME}/endpoint/sessions"
+    head = {**headers(), "Foundry-Features": "HostedAgents=V1Preview"}
+    listing = requests.get(f"{base}?api-version=v1&limit=100", headers=head, timeout=60)
+    if not listing.ok:   # 404: the agent does not exist yet
+        return
+    for session in listing.json().get("data", []):
+        if session.get("status") == "active" and session.get("agent_session_id"):
+            requests.post(f"{base}/{session['agent_session_id']}:stop?api-version=v1", headers=head, timeout=60)
+            print(f"Stopped session {session['agent_session_id']}.")
+
+
 def create() -> dict:
     """Create the agent version, wait for `active`, grant the identity its role and open the endpoint."""
     if not TAG_FILE.exists():
@@ -103,6 +116,7 @@ def create() -> dict:
         "agent_endpoint": endpoint_config,
         "digital_worker_type": "m365",
     }
+    stop_sessions()
     response = requests.post(project_url(f"agents/{AGENT_NAME}/versions"), headers=headers(), json=body, timeout=120)
     if not response.ok:
         sys.exit(f"Creating the version failed ({response.status_code}): {response.text}")

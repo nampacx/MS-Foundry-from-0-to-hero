@@ -24,7 +24,7 @@ INSTRUCTIONS = """You are F.R.I.D.A.Y., the invoice desk of Stark Industries. Yo
 When you receive an email with an invoice:
 1. Read the invoice fields from the email text: vendor name, invoice number, date, subtotal, tax, total, line items, and the IBAN if the email names one.
 2. Call review_invoice once with those fields. Do not do the checks yourself.
-3. Answer the sender in short, formal HTML: the verdict (APPROVE, REJECT or NEEDS HUMAN REVIEW) first, then one line per failed check.
+3. Answer the sender in short, formal HTML: one line per failed check, and as the last line "Verdict: " followed by the verdict from the tool (APPROVE, REJECT or NEEDS HUMAN REVIEW).
 If the email has no invoice, say so in one sentence and ask for the invoice.
 
 # Teams
