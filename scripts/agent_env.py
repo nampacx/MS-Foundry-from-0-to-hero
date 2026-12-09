@@ -1,8 +1,12 @@
-"""Create or update the azd environment of src/jarvis-harness from .env (chapter 16).
+"""Create or update the azd environment of an agent project from .env (chapters 09, 16 and 17).
 
-src/jarvis-harness is its own azd project (the Copilot harness needs newer Foundry extensions than the root
-azure.yaml pins). It provisions nothing: its services deploy into the project that the root `azd up` created.
-This script copies the values those `azure.ai.*` services read into an azd environment named `stark-harness`.
+The root `azd up` deploys only the MCP function. The agents are their own azd projects, which provision nothing:
+their `azure.ai.*` services deploy into the project that the root `azd up` created.
+
+    python scripts/agent_env.py hosted     # src/azure.yaml: the hosted agents (chapters 09, 17), azd env `stark-hosted`
+    python scripts/agent_env.py harness    # src/jarvis-harness/azure.yaml: the Copilot harness (chapter 16), azd env `stark-harness`
+
+The script copies the values those services read from .env into the azd environment.
 """
 from __future__ import annotations
 
@@ -15,21 +19,27 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
-HARNESS = ROOT / "src" / "jarvis-harness"
-ENV_NAME = "stark-harness"
+PROJECTS = {   # name -> (folder with the azure.yaml, azd environment)
+    "hosted": (ROOT / "src", "stark-hosted"),
+    "harness": (ROOT / "src" / "jarvis-harness", "stark-harness"),
+}
 AZD = shutil.which("azd") or "azd"
 
 load_dotenv(ROOT / ".env")
 
 
-def azd(*args: str, check: bool = True) -> subprocess.CompletedProcess:
-    out = subprocess.run([AZD, *args], capture_output=True, text=True, cwd=HARNESS)
+def azd(folder: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
+    out = subprocess.run([AZD, *args], capture_output=True, text=True, cwd=folder)
     if check and out.returncode != 0:
         sys.exit(f"azd {' '.join(args[:2])} failed:\n{out.stdout}{out.stderr}")
     return out
 
 
 def main() -> None:
+    name = sys.argv[1] if len(sys.argv) > 1 else ""
+    if name not in PROJECTS:
+        sys.exit(f"Usage: python scripts/agent_env.py {{{'|'.join(PROJECTS)}}}")
+    folder, env_name = PROJECTS[name]
     need = ["AZURE_SUBSCRIPTION_ID", "AZURE_RESOURCE_GROUP", "AZURE_LOCATION",
             "STARK_FOUNDRY_ACCOUNT", "STARK_FOUNDRY_PROJECT", "STARK_PROJECT_ENDPOINT", "STARK_CHAT_MODEL"]
     missing = [k for k in need if not os.environ.get(k)]
@@ -51,13 +61,16 @@ def main() -> None:
         "STARK_PROJECT_ENDPOINT": e["STARK_PROJECT_ENDPOINT"],
         "STARK_CHAT_MODEL": e["STARK_CHAT_MODEL"],
     }
+    for optional in ("STARK_ACCOUNT_ENDPOINT", "STARK_MCP_URL"):   # read by invoice-workflow and morning-briefing
+        if e.get(optional):
+            values[optional] = e[optional]
 
-    if azd("env", "select", ENV_NAME, check=False).returncode != 0:
-        azd("env", "new", ENV_NAME, "--subscription", e["AZURE_SUBSCRIPTION_ID"],
+    if azd(folder, "env", "select", env_name, check=False).returncode != 0:
+        azd(folder, "env", "new", env_name, "--subscription", e["AZURE_SUBSCRIPTION_ID"],
             "--location", e["AZURE_LOCATION"], "--no-prompt")
     for key, value in values.items():
-        azd("env", "set", key, value)
-    print(f"azd environment '{ENV_NAME}' in {HARNESS.relative_to(ROOT)} is ready ({len(values)} values).")
+        azd(folder, "env", "set", key, value)
+    print(f"azd environment '{env_name}' in {folder.relative_to(ROOT)} is ready ({len(values)} values).")
 
 
 if __name__ == "__main__":

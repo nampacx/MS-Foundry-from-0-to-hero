@@ -4,6 +4,11 @@ All notable changes to this repo. The format follows [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Changed
+- `azd up` is now the **minimum deployment**: Foundry, monitoring, roles, the MCP function and the `stark-mcp` connection. The root [azure.yaml](azure.yaml) no longer deploys the hosted agents, so a first run is faster and cheaper, and a hosted-agent problem cannot fail `azd up`.
+- The hosted agents (`jarvis-hosted`, `jarvis-skills`, `invoice-workflow`, `morning-briefing`) moved to their own azd project, [src/azure.yaml](src/azure.yaml). Chapters 09 and 17 now deploy them with `azd deploy <agent>` in `src/`, and chapter 09 runs `python scripts/agent_env.py hosted` first. README, getting-started, hosted-agents, troubleshooting and the chapter 08 and 16 notes follow.
+- `scripts/harness_env.py` is now [scripts/agent_env.py](scripts/agent_env.py): `python scripts/agent_env.py hosted` or `harness` fills the azd environment of the matching agent project from `.env`.
+
 ### Added
 - Advanced chapter [A2 · an autopilot with its own identity and mailbox](notebooks/advanced/02_autopilot_mailbox.ipynb) 🧪: F.R.I.D.A.Y. as a Foundry autopilot, a hosted agent with an Entra agent user account (its own email address, Teams presence and manager) that reviews invoices arriving by email and answers as itself. Section 2 runs the invoice checks locally, with the verdicts of four emails (clean, new IBAN, wrong total with an injected order, duplicate). Sections 3 to 6 build, publish, approve, hire and send the emails, and read the replies from the `invoke_agent` traces, matched by `stark.invoice_id` and checked against the code's `stark.verdict`. A mailbox turn gets only `review_invoice` and no memory of other senders; Teams chats also get `review_history`. ❓ Not run on a live project: it needs a tenant in the Frontier program; every outcome that touches Microsoft 365 is marked ❓.
 - [docs/autopilot.md](docs/autopilot.md), doc 18: the identity model (blueprint, agent identity, agent user account), build, approval and hire, how an email reaches the agent, what is demo-grade.

@@ -128,7 +128,7 @@ The **workspace** holds files for one conversation, in a sandbox that Foundry ma
 
 ```bash
 azd extension upgrade microsoft.foundry               # azure.ai.agents >= 1.0.0-beta.22
-python scripts/harness_env.py                         # azd env `stark-harness`, filled from .env
+python scripts/agent_env.py harness                         # azd env `stark-harness`, filled from .env
 cd src/jarvis-harness
 export AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true   # opt-in, per shell
 azd deploy --all --no-prompt
@@ -136,7 +136,7 @@ azd ai agent show --output json
 azd ai agent invoke --new-conversation --no-prompt "A suit just started smoking in the hangar. What do I do?"
 ```
 
-It is a **separate azd project** with its own azd environment, so the harness opt-in and its deploy stay apart from the root project. Both need `azure.ai.agents` 1.0.0-beta.22 or later: the root [azure.yaml](../azure.yaml) requires `>=1.0.0-beta.22` too, so one extension version serves both. [harness_env.py](../scripts/harness_env.py) copies the project values from `.env` into the new azd environment.
+It is a **separate azd project** with its own azd environment, so the harness opt-in and its deploy stay apart from the root project. Both need `azure.ai.agents` 1.0.0-beta.22 or later: [src/azure.yaml](../src/azure.yaml) (the hosted agents) requires `>=1.0.0-beta.22` too, so one extension version serves both. [agent_env.py](../scripts/agent_env.py) copies the project values from `.env` into the new azd environment.
 
 > ❓ The hosted agents of chapters 08, 09 and 17 were deployed with beta.20. They were not redeployed with beta.22 yet.
 

@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+# The hosted agents of chapters 09 and 17, as their own azd project (the root azure.yaml deploys only the MCP function).
+#
+# Nothing is provisioned here: the agents go into the project that the root `azd up` created.
+# `python scripts/agent_env.py hosted` fills this folder's azd environment `stark-hosted` from .env. Then, from the repo root:
+#   cd src && azd deploy jarvis-hosted --no-prompt        # one agent, or `azd deploy --all --no-prompt` for all four
+name: stark-hosted
+
+# Needs the Foundry azd extensions for the azure.ai.* hosts:  azd extension install microsoft.foundry
+# Pin the azd and extension versions this tutorial was tested with (old agents extensions still demand agent.yaml).
+requiredVersions:
+  azd: ">= 1.36.0"
+  extensions:
+    azure.ai.agents: ">=1.0.0-beta.22"
+    azure.ai.projects: ">=1.0.0-beta.14"
+
+services:
+  ai-project:            # connect to the project that Bicep created (no new project is provisioned)
+    host: azure.ai.project
+    endpoint: ${STARK_PROJECT_ENDPOINT}
+
+  jarvis-hosted:         # J.A.R.V.I.S. as a hosted agent (your code, Responses protocol), chapter 09
+    host: azure.ai.agent
+    project: jarvis-hosted
+    uses:
+      - ai-project
+    kind: hosted
+    name: jarvis-hosted
+    description: J.A.R.V.I.S. hosted agent built with Microsoft Agent Framework.
+    protocols:
+      - protocol: responses
+        version: 2.0.0
+    codeConfiguration:
+      runtime: python_3_13
+      entryPoint: main.py
+      dependencyResolution: remote_build
+    env:
+      MODEL_DEPLOYMENT_NAME: ${STARK_CHAT_MODEL}
+    container:
+      resources:
+        cpu: "0.25"
+        memory: 0.5Gi
+
+  jarvis-skills:         # the same J.A.R.V.I.S., but skills load on demand (Agent Framework SkillsProvider), chapter 09
+    host: azure.ai.agent
+    project: jarvis-skills
+    uses:
+      - ai-project
+    kind: hosted
+    name: jarvis-skills
+    description: J.A.R.V.I.S. hosted agent that loads skills on demand with Agent Framework SkillsProvider.
+    protocols:
+      - protocol: responses
+        version: 2.0.0
+    codeConfiguration:
+      runtime: python_3_13
+      entryPoint: main.py
+      dependencyResolution: remote_build
+    env:
+      MODEL_DEPLOYMENT_NAME: ${STARK_CHAT_MODEL}
+    container:
+      resources:
+        cpu: "0.25"
+        memory: 0.5Gi
+
+  invoice-workflow:      # the chapter 17 invoice pipeline as a hosted agent (native Agent Framework workflow), chapter 17
+    host: azure.ai.agent
+    project: invoice-workflow
+    uses:
+      - ai-project
+    kind: hosted
+    name: invoice-workflow
+    description: Invoice pipeline (extractor, reviewer, reporter) as an Agent Framework workflow.
+    protocols:
+      - protocol: responses
+        version: 2.0.0
+    codeConfiguration:
+      runtime: python_3_13
+      entryPoint: main.py
+      dependencyResolution: remote_build
+    env:
+      MODEL_DEPLOYMENT_NAME: ${STARK_CHAT_MODEL}
+      DOCUMENT_INTELLIGENCE_ENDPOINT: ${STARK_ACCOUNT_ENDPOINT}
+    container:
+      resources:
+        cpu: "0.5"
+        memory: 1Gi
+
+  morning-briefing:      # J.A.R.V.I.S.'s morning briefing: a concurrent Agent Framework workflow as a hosted agent, chapter 17
+    host: azure.ai.agent
+    project: morning-briefing
+    uses:
+      - ai-project
+    kind: hosted
+    name: morning-briefing
+    description: Concurrent workflow (suits, workshop, finance in parallel) merged into a morning briefing by J.A.R.V.I.S.
+    protocols:
+      - protocol: responses
+        version: 2.0.0
+    codeConfiguration:
+      runtime: python_3_13
+      entryPoint: main.py
+      dependencyResolution: remote_build
+    env:
+      MODEL_DEPLOYMENT_NAME: ${STARK_CHAT_MODEL}
+      STARK_MCP_URL: ${STARK_MCP_URL}
+    container:
+      resources:
+        cpu: "0.5"
+        memory: 1Gi
+
+hooks:
+  predeploy:             # copy skills/ and the sample invoices into the agent projects
+    posix: { shell: sh, run: 'python3 ../scripts/sync_skills.py' }
+    windows: { shell: pwsh, run: 'python ../scripts/sync_skills.py; exit $LASTEXITCODE' }
