@@ -49,6 +49,7 @@ Infrastructure is **Bicep + azd**, custom code is **Python only**.
 | 15 | [🧪 Prompt agents on the Microsoft Copilot harness](docs/copilot-harness.md) | with chapter 16 | 07, 16 |
 | 16 | [Workflows](docs/workflows.md) | with chapter 17 | 17 |
 | 17 | [Agents calling agents: the A2A capstone](docs/capstone.md) | with chapter 18 | 18 |
+| 18 | [🧪 Autopilots: an agent with its own identity and mailbox](docs/autopilot.md) | with chapter A2 | A2 |
 | – | [Glossary](docs/glossary.md) | when a word is new | any |
 | – | [Troubleshooting](docs/troubleshooting.md) | when something fails | any |
 | – | [Portal tour](docs/portal-tour.md) | to find your work in the portal | any |
@@ -112,6 +113,7 @@ jupyter lab                                    # or open notebooks in VS Code, s
 | 16 | `azd deploy --all --no-prompt` | publishes both skills, then the harness agent. In `src/jarvis-harness`, with `AZD_ALPHA_ENABLE_AGENTS_MANAGED_HARNESS=true` | notebook |
 | 16 | `azd ai agent invoke --new-conversation --no-prompt "A suit just started smoking in the hangar. What do I do?"` | calls the deployed harness agent (in `src/jarvis-harness`) | you |
 | 17 | `azd deploy invoice-workflow --no-prompt`, `azd deploy morning-briefing --no-prompt` (in `src/`, after `python scripts/agent_env.py hosted`) | new versions of the two workflow agents | you |
+| A2 | `azd env set STARK_ENABLE_AUTOPILOT true && azd provision` | deploys a container registry for the autopilot (optional; the image is built with `python scripts/autopilot.py build`) | you |
 
 | When done | Command |
 |---|---|
@@ -155,6 +157,7 @@ Topics beyond the story, in [notebooks/advanced](notebooks/advanced). Each one n
 | # | Chapter | Status |
 |---|---|---|
 | A1 | [Evals for agents that act: tool calls, efficacy, safety, periodic monitoring 🧪](notebooks/advanced/01_advanced_evals.ipynb) | ✅ |
+| A2 | [An autopilot with its own identity and mailbox: F.R.I.D.A.Y.'s invoice desk 🧪](notebooks/advanced/02_autopilot_mailbox.ipynb) | ❓ section 2 ran, sections 3 to 6 need a Frontier tenant |
 
 > ✅ **Run on a live project:** every numbered chapter ran against an environment deployed with `azd up`, including the hosted agents (`azd deploy`) and the Copilot harness project of chapter 16. Chapter 11 ran last (2026-11-19), with the optional Azure AI Search service deployed by [search.bicep](infra/modules/search.bicep). The others ran in order, before chapters 12 to 18 were renumbered; the agents named after a chapter (`jarvis-nb12`, `friday-docs-nb14`, `ultron-nb15-*`, `jarvis-nb16`) were not run again under their new names. The code follows the Microsoft Learn documentation as of 2026-11.
 >

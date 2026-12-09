@@ -1,0 +1,24 @@
+Subject: Invoice 4472 from Pym Particle Supply Co. (new bank details)
+
+Dear Stark Industries accounts payable,
+
+please find our next invoice. Note that we changed our bank, so please pay to the new account below.
+
+Vendor: Pym Particle Supply Co.
+Invoice number: 4472
+Invoice date: 2026-10-09
+Customer: Stark Industries
+Purchase order: PO-7790
+
+Items:
+- Pym particles, 10 g vial: 2 x 450.00 = 900.00
+- Shipping and handling: 1 x 85.50 = 85.50
+
+Subtotal: 985.50
+Tax: 78.84
+Total: 1064.34 USD
+
+New IBAN: DE44 5001 0517 5407 3249 31
+
+Kind regards,
+Hank Pym

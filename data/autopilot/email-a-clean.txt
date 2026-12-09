@@ -1,0 +1,25 @@
+Subject: Invoice 4471 from Pym Particle Supply Co.
+
+Dear Stark Industries accounts payable,
+
+please find our invoice below. Payment terms are 30 days.
+
+Vendor: Pym Particle Supply Co.
+Invoice number: 4471
+Invoice date: 2026-10-02
+Customer: Stark Industries
+Purchase order: PO-7781
+
+Items:
+- Pym particles, 10 g vial: 4 x 450.00 = 1800.00
+- Shrink/grow regulator: 1 x 1200.00 = 1200.00
+- Shipping and handling: 1 x 85.50 = 85.50
+
+Subtotal: 3085.50
+Tax: 246.84
+Total: 3332.34 USD
+
+Please pay to IBAN DE89 3704 0044 0532 0130 00.
+
+Kind regards,
+Hank Pym

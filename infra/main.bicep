@@ -12,6 +12,8 @@ param enableMcp bool = true
 param enableContentUnderstanding bool = false
 @description('Also deploy Azure AI Search and connect it to the project (chapter 11). Off by default: the service is billed while it exists.')
 param enableSearch bool = false
+@description('Also deploy a container registry for advanced chapter A2, the autopilot (billed while it exists, a few cents a day).')
+param enableAutopilot bool = false
 
 var cfg = loadJsonContent('config/stark.json')
 var deployedModels = enableContentUnderstanding ? concat(cfg.models, cfg.contentUnderstandingModels) : cfg.models
@@ -69,6 +71,18 @@ module search 'modules/search.bicep' = if (enableSearch) {
   }
 }
 
+module registry 'modules/registry.bicep' = if (enableAutopilot) {
+  name: 'registry'
+  params: {
+    location: location
+    registryName: 'acrstark${take(suffix, 10)}'
+    projectPrincipalId: foundry.outputs.projectPrincipalId
+    principalId: principalId
+    principalType: principalType
+    tags: tags
+  }
+}
+
 module rbac 'modules/rbac.bicep' = {
   name: 'rbac'
   params: {
@@ -98,3 +112,6 @@ output contentUnderstandingEnabled bool = enableContentUnderstanding
 output searchEnabled bool = enableSearch
 output searchEndpoint string = enableSearch ? search!.outputs.endpoint : ''
 output searchConnectionName string = enableSearch ? search!.outputs.connectionName : ''
+output autopilotEnabled bool = enableAutopilot
+output registryName string = enableAutopilot ? registry!.outputs.name : ''
+output registryLoginServer string = enableAutopilot ? registry!.outputs.loginServer : ''

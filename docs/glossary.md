@@ -31,6 +31,7 @@ flowchart LR
 |---|---|---|
 | **Account endpoint** | `https://<resource>.cognitiveservices.azure.com`. For Foundry Tools and embeddings (`STARK_ACCOUNT_ENDPOINT`) | [concepts.md](concepts.md) |
 | **Agent** | a named, versioned definition (model + instructions + tools) that Foundry runs, or your code that Foundry hosts | [agents.md](agents.md) |
+| **Autopilot** 🧪 | a hosted agent with an Entra agent user account (own mailbox, Teams presence, manager), published as a blueprint that people hire instances from | [autopilot.md](autopilot.md) |
 | **Agent identity / instance identity** | the Entra identities a hosted or prompt agent uses to call other services. Unpublished agents use the shared **project agent identity**, published ones their own **instance identity**. Your roles never carry over | [hosted-agents.md](hosted-agents.md) |
 | **`agent_reference`** | the field in a Responses call that says which agent answers. [`agent_ref()`](../notebooks/stark_helpers.py) builds it | [agents.md](agents.md) |
 | **Basic vs standard setup** | where Foundry stores agent data. **Basic** (used here): Microsoft-managed storage. **Standard**: your own Storage, Cosmos DB and AI Search. Not deployed here | [concepts.md](concepts.md) |
