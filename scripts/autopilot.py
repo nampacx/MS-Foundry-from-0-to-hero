@@ -92,6 +92,21 @@ def stop_sessions() -> None:
             print(f"Stopped session {session['agent_session_id']}.")
 
 
+def lookup_object_id(identity: dict) -> str:
+    """The object id of an agent identity: from the API response, else from Graph by client id (a role assignment needs it)."""
+    for key in ("principal_id", "object_id", "objectId", "id"):
+        if identity.get(key):
+            return identity[key]
+    client_id = identity.get("client_id", "")
+    for cmd in ([AZ, "ad", "sp", "show", "--id", client_id, "--query", "id", "-o", "tsv"],
+                [AZ, "rest", "--method", "get", "--url", f"https://graph.microsoft.com/beta/servicePrincipals?$filter=appId eq '{client_id}'",
+                 "--query", "value[0].id", "-o", "tsv"]):
+        out = run(cmd, capture_output=True).stdout.strip()
+        if out and out != "None":
+            return out
+    return ""
+
+
 def create() -> dict:
     """Create the agent version, wait for `active`, grant the identity its role and open the endpoint."""
     if not TAG_FILE.exists():
@@ -136,10 +151,12 @@ def create() -> dict:
 
     identity = version.get("instance_identity") or {}
     instance = identity.get("client_id")
-    object_id = identity.get("principal_id") or run([AZ, "ad", "sp", "show", "--id", instance, "--query", "id", "-o", "tsv"],
-                                                    capture_output=True).stdout.strip()   # a role assignment needs the object id
-    print(f"Blueprint client id: {(version.get('blueprint') or {}).get('client_id')}")
-    print(f"Default instance identity: {instance}")
+    object_id = lookup_object_id(identity)
+    if not object_id:
+        sys.exit(f"Could not find the object id of the default instance identity. The API returned: {json.dumps(identity)}\n"
+                 f"Find it in the Entra admin center (Agent ID, client id {instance}) and run:\n"
+                 f"  az role assignment create --assignee-object-id <object id> --assignee-principal-type ServicePrincipal "
+                 f"--role {FOUNDRY_USER} --scope <project resource id>")
     scope = (f"/subscriptions/{need('AZURE_SUBSCRIPTION_ID')}/resourceGroups/{need('AZURE_RESOURCE_GROUP')}/providers/"
              f"Microsoft.CognitiveServices/accounts/{need('STARK_FOUNDRY_ACCOUNT')}/projects/{need('STARK_FOUNDRY_PROJECT')}")
     role = run([AZ, "role", "assignment", "create", "--assignee-object-id", object_id, "--assignee-principal-type", "ServicePrincipal",
